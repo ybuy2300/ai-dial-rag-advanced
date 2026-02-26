@@ -16,7 +16,7 @@ By completing this task, you will learn:
 - Python 3.11+
 - Docker and Docker Compose
 - pip
-- API key for DIAL service
+- API key for OpenAI service
 
 ## 🔧 Setup
 
@@ -26,8 +26,6 @@ By completing this task, you will learn:
    ```
 
 2. **Set your API key:**
-    - Ensure that you are connected to the EPAM VPN
-    - Get the DIAL API key here: https://support.epam.com/ess?id=sc_cat_item&table=sc_cat_item&sys_id=910603f1c3789e907509583bb001310c
     - Update `task/_constants.py` with your API credentials
 
 3. **Start PostgreSQL with pgvector:**
@@ -42,19 +40,16 @@ By completing this task, you will learn:
    ├── _constants.py                    # 🚧 TODO - Add DIAL API KEY
    ├── app.py                           # 🚧 TODO - Main RAG application
    ├── embeddings/
-   │   ├── embeddings_client.py         # 🚧 TODO - DIAL embeddings client
    │   ├── text_processor.py            # 🚧 TODO - Text processing and vector operations
    │   └── microwave_manual.txt         # ✅ Knowledge base document
-   ├── chat/
-   │   └── chat_completion_client.py    # ✅ DIAL chat completion client
-   ├── models/
-   │   ├── conversation.py              # ✅ Conversation management
-   │   ├── message.py                   # ✅ Message structure
-   │   └── role.py                      # ✅ Role definitions
    └── utils/
        └── text.py                      # ✅ Text chunking utilities
    docker-compose.yml                   # ✅ PostgreSQL with pgvector
    init-scripts/init.sql                # ✅ Database initialization
+   ```
+5. **Running the project:**
+   ```bash
+   python -m task.app
    ```
 
 ## 🖌️ Application Architecture:
@@ -68,24 +63,6 @@ The RAG system follows a three-step process:
 
 ### If the task in the main branch is hard for you, then switch to the `with-detailed-description` branch
 
-Complete the implementation by filling in all the TODO sections across these files:
-
-### 🔌 **Step 1: Embeddings Client (`embeddings_client.py`)**
-- Complete the `get_embeddings()` method to call DIAL embeddings API
-- Parse the response and extract embeddings data
-- Handle the request/response format according to DIAL API specification
-
-### 📊 **Step 2: Text Processing (`text_processor.py`)**
-- Implement `process_text_file()` to load, chunk, and store document embeddings
-- Complete `_truncate_table()` for database cleanup
-- Implement `_save_chunk()` to store text chunks with embeddings in PostgreSQL
-- Complete `search()` method for semantic similarity search using pgvector
-
-### 🚀 **Step 3: Main Application (`app.py`)**
-- Initialize DIAL clients with proper model deployments
-- Implement document processing workflow
-- Complete the RAG pipeline: Retrieval → Augmentation → Generation
-- Handle user interaction and conversation management
 
 ## 🔧 Implementation Details
 
@@ -159,10 +136,7 @@ What do you think about the dinosaur era? Why did they die?
 
 **Common Issues:**
 - **Database connection error:** Ensure Docker container is running (`docker-compose up -d`)
-- **Empty API key:** Update `_constants.py` with your DIAL API key
-- **No connection to LLM:** Ensure EPAM VPN is active
+- **Empty API key:** Update `_constants.py` with your OpenAI API key
 - **Vector dimension mismatch:** Ensure embedding dimensions match database schema (1536)
 
 ----
-
-# <img src="dialx-banner.png">

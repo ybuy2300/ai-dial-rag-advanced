@@ -3,7 +3,7 @@ from enum import StrEnum
 import psycopg2
 from psycopg2.extras import RealDictCursor
 
-from task.embeddings.embeddings_client import DialEmbeddingsClient
+from langchain_community.embeddings import OpenAIEmbeddings
 from task.utils.text import chunk_text
 
 
@@ -15,7 +15,7 @@ class SearchMode(StrEnum):
 class TextProcessor:
     """Processor for text documents that handles chunking, embedding, storing, and retrieval"""
 
-    def __init__(self, embeddings_client: DialEmbeddingsClient, db_config: dict):
+    def __init__(self, embeddings_client: OpenAIEmbeddings, db_config: dict):
         self.embeddings_client = embeddings_client
         self.db_config = db_config
 
@@ -61,7 +61,7 @@ class TextProcessor:
             content = file.read()
 
         chunks = chunk_text(content, chunk_size, overlap)
-        embeddings = self.embeddings_client.get_embeddings(chunks, dimensions)
+        embeddings = self.embeddings_client.embed_documents(chunks, dimensions)
 
         print(f"Processing document: {file_name}")
         print(f"Total chunks: {len(chunks)}")
@@ -116,7 +116,7 @@ class TextProcessor:
         if score_threshold < 0 or score_threshold > 1:
             raise ValueError("score_threshold must be in [0.0..., 0.99...] range")
 
-        embedding = self.embeddings_client.get_embeddings(inputs=user_request, dimensions=dimensions)[0]
+        embedding = self.embeddings_client.embed_query(user_request)
         vector_string = f"[{','.join(map(str, embedding))}]"
 
         if search_mode == SearchMode.COSINE_DISTANCE:
@@ -151,4 +151,3 @@ class TextProcessor:
                   WHERE embedding {mode} %s::vector <= %s
                   ORDER BY distance
                   LIMIT %s""".format(mode='<->' if search_mode == SearchMode.EUCLIDIAN_DISTANCE else '<=>')
-

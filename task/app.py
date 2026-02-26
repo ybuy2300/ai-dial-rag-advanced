@@ -1,10 +1,9 @@
 from task._constants import API_KEY
-from task.chat.chat_completion_client import DialChatCompletionClient
-from task.embeddings.embeddings_client import DialEmbeddingsClient
+from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+from langchain_core.messages import AIMessage, SystemMessage, HumanMessage
+from pydantic import SecretStr
 from task.embeddings.text_processor import TextProcessor, SearchMode
-from task.models.conversation import Conversation
-from task.models.message import Message
-from task.models.role import Role
+
 
 from pathlib import Path
 
@@ -30,13 +29,15 @@ USER_PROMPT = """##RAG CONTEXT:
 {query}"""
 
 
-embeddings_client = DialEmbeddingsClient(
-    deployment_name="text-embedding-3-small-1",
-    api_key=API_KEY
+embeddings_client = OpenAIEmbeddings(
+            model='text-embedding-3-small',
+            openai_api_key=SecretStr(API_KEY),
+            dimensions=1536
 )
-completion_client = DialChatCompletionClient(
-    deployment_name="gpt-4o",
-    api_key=API_KEY
+completion_client = ChatOpenAI(
+            temperature=0.0,
+            model='gpt-4o',
+            openai_api_key=SecretStr(API_KEY)
 )
 
 text_processor = TextProcessor(
@@ -61,10 +62,9 @@ def main():
         text_processor.process_text_file(str(image_path), chunk_size=150, overlap=40, dimensions=1536)
         print("="*100)
 
-    conversation = Conversation()
-    conversation.add_message(
-        Message(Role.SYSTEM, SYSTEM_PROMPT)
-    )
+    conversation = [
+        SystemMessage(content=SYSTEM_PROMPT),        
+    ]
 
     while True:
         user_request = input("\n➡️ ").strip()
@@ -84,19 +84,16 @@ def main():
             context="\n\n".join(context),
             query=user_request
         )
-        conversation.add_message(
-            Message(Role.USER, augmented_prompt)
-        )
+
+        conversation.append(HumanMessage(content=augmented_prompt))
 
         print(f"Prompt:\n{augmented_prompt}")
 
 
         # Step 3: Generation
         print(f"\n{'=' * 100}\n🤖 STEP 3: GENERATION\n{'-' * 100}")
-        ai_message = completion_client.get_completion(messages=conversation.get_messages())
-        conversation.add_message(
-            Message(Role.AI, ai_message)
-        )
+        ai_message = completion_client.invoke(input=conversation)
+        conversation.append(AIMessage(content=ai_message.content))
 
         print(f"✅ RESPONSE:\n{ai_message.content}")
         print("=" * 100)
