@@ -1,54 +1,72 @@
+import json
+
 import requests
 
-from task.models.message import Message
-from task.models.role import Role
-
-DIAL_CHAT_COMPLETION = 'https://ai-proxy.lab.epam.com/openai/deployments/{model}/chat/completions'
+OPENAI_EMBEDDINGS = 'https://api.openai.com/v1/embeddings'
 
 
-class DialChatCompletionClient:
+class EmbeddingsClient:
     _endpoint: str
     _api_key: str
+    _model: str
 
     def __init__(self, deployment_name: str, api_key: str):
         if not api_key or api_key.strip() == "":
             raise ValueError("API key cannot be null or empty")
 
-        self._endpoint = DIAL_CHAT_COMPLETION.format(
-            model=deployment_name
-        )
+        self._endpoint = OPENAI_EMBEDDINGS
         self._api_key = api_key
+        self._model = deployment_name
 
-    def get_completion(
-            self, messages: list[Message],
-            print_request: bool = False,
-            **kwargs
-    ) -> Message:
+    def get_embeddings(
+            self, inputs: str | list[str],
+            dimensions: int,
+            print_request: bool = True,
+            print_response: bool = False
+    ) -> dict[int, list[float]]:
+        """
+        Generate dict of indexed embeddings:
+            inputs[0](text) -> [0][embedding]
+            inputs[1](text) -> [1][embedding]
+            ...
+
+        Args:
+            inputs: input text, can be singular string or list of strings
+            dimensions: number of dimensions
+            print_request: to print request in chat or not
+            print_response: to print response in chat or not
+        """
         if print_request:
-            print(f"Getting completion for `{self._get_messages_str(messages)}` \n\n ---And such parameters: {kwargs}---")
+            print(f"Searching similarities for `{inputs}` \nAnd such dimensions: {dimensions}\n📋Results:\n")
 
         headers = {
-            "api-key": self._api_key,
+            "Authorization": f"Bearer {self._api_key}",
             "Content-Type": "application/json"
         }
+
         request_data = {
-            "messages": [msg.to_dict() for msg in messages],
-            **kwargs,
+            "input": inputs,
+            "dimensions": dimensions,
+            "encoding_format": "float",
+            "model": self._model
         }
 
-        response = requests.post(url=self._endpoint, headers=headers, json=request_data, timeout=60)
+        response = requests.post(
+            url=self._endpoint, # Take a look at the endpoint
+            headers=headers,
+            json=request_data,
+            timeout=60
+        )
 
         if response.status_code == 200:
-            data = response.json()
-            choices = data.get("choices", [])
-            if choices:
-                content = choices[0].get("message", {}).get("content")
-                return Message(Role.AI, content)
-            raise ValueError("No Choice has been present in the response")
-        else:
-            raise Exception(f"HTTP {response.status_code}: {response.text}")
+            response_json = response.json()
+            data = response_json.get("data")
+            if print_response:
+                print("\n" + "=" * 50 + " RESPONSE " + "=" * 50)
+                print(json.dumps(response_json, indent=2))
+                print("=" * 108)
+            return self._from_data(data)
+        raise Exception(f"HTTP {response.status_code}: {response.text}")
 
-    def _get_messages_str(self, messages: list[Message]) -> str:
-        return "--------\n\n".join(
-            [f"---Role: {message.role.upper()}---\n💬 Message: {message.content}" for message in messages]
-        )
+    def _from_data(self, data: list[dict]) -> dict[int, list[float]]:
+        return {embedding_obj['index']: embedding_obj['embedding'] for embedding_obj in data}

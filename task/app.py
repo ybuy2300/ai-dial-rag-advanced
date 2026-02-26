@@ -1,6 +1,6 @@
 from task._constants import API_KEY
-from task.chat.chat_completion_client import DialChatCompletionClient
-from task.embeddings.embeddings_client import DialEmbeddingsClient
+from task.chat.chat_completion_client import ChatCompletionClient
+from task.embeddings.embeddings_client import EmbeddingsClient
 from task.embeddings.text_processor import TextProcessor, SearchMode
 from task.models.conversation import Conversation
 from task.models.message import Message
@@ -30,11 +30,11 @@ USER_PROMPT = """##RAG CONTEXT:
 {query}"""
 
 
-embeddings_client = DialEmbeddingsClient(
-    deployment_name="text-embedding-3-small-1",
+embeddings_client = EmbeddingsClient(
+    deployment_name="text-embedding-3-small",
     api_key=API_KEY
 )
-completion_client = DialChatCompletionClient(
+completion_client = ChatCompletionClient(
     deployment_name="gpt-4o",
     api_key=API_KEY
 )

@@ -3,7 +3,7 @@ from enum import StrEnum
 import psycopg2
 from psycopg2.extras import RealDictCursor
 
-from task.embeddings.embeddings_client import DialEmbeddingsClient
+from task.embeddings.embeddings_client import EmbeddingsClient
 from task.utils.text import chunk_text
 
 
@@ -15,7 +15,7 @@ class SearchMode(StrEnum):
 class TextProcessor:
     """Processor for text documents that handles chunking, embedding, storing, and retrieval"""
 
-    def __init__(self, embeddings_client: DialEmbeddingsClient, db_config: dict):
+    def __init__(self, embeddings_client: EmbeddingsClient, db_config: dict):
         self.embeddings_client = embeddings_client
         self.db_config = db_config
 
@@ -151,4 +151,3 @@ class TextProcessor:
                   WHERE embedding {mode} %s::vector <= %s
                   ORDER BY distance
                   LIMIT %s""".format(mode='<->' if search_mode == SearchMode.EUCLIDIAN_DISTANCE else '<=>')
-

@@ -1,3 +1,3 @@
 import os
 
-API_KEY = os.getenv('DIAL_API_KEY', '')
+API_KEY = os.getenv('OPENAI_API_KEY', '<<OPENAI_API_KEY>>')

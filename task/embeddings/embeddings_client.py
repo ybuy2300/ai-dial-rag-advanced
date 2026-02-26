@@ -2,21 +2,21 @@ import json
 
 import requests
 
-DIAL_EMBEDDINGS = 'https://ai-proxy.lab.epam.com/openai/deployments/{model}/embeddings'
+OPENAI_EMBEDDINGS = 'https://api.openai.com/v1/embeddings'
 
 
-class DialEmbeddingsClient:
+class EmbeddingsClient:
     _endpoint: str
     _api_key: str
+    _model: str
 
     def __init__(self, deployment_name: str, api_key: str):
         if not api_key or api_key.strip() == "":
             raise ValueError("API key cannot be null or empty")
 
-        self._endpoint = DIAL_EMBEDDINGS.format(
-            model=deployment_name
-        )
+        self._endpoint = OPENAI_EMBEDDINGS
         self._api_key = api_key
+        self._model = deployment_name
 
     def get_embeddings(
             self, inputs: str | list[str],
@@ -40,13 +40,15 @@ class DialEmbeddingsClient:
             print(f"Searching similarities for `{inputs}` \nAnd such dimensions: {dimensions}\n📋Results:\n")
 
         headers = {
-            "api-key": self._api_key,
+            "Authorization": f"Bearer {self._api_key}",
             "Content-Type": "application/json"
         }
 
         request_data = {
             "input": inputs,
-            "dimensions": dimensions
+            "dimensions": dimensions,
+            "encoding_format": "float",
+            "model": self._model
         }
 
         response = requests.post(
@@ -68,4 +70,3 @@ class DialEmbeddingsClient:
 
     def _from_data(self, data: list[dict]) -> dict[int, list[float]]:
         return {embedding_obj['index']: embedding_obj['embedding'] for embedding_obj in data}
-

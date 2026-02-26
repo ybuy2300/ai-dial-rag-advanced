@@ -1,6 +1,6 @@
 # RAG (Retrieval-Augmented Generation) Implementation
 
-A Python implementation task to build a complete RAG system for microwave manual assistance using PostgreSQL with pgvector extension and DIAL API
+A Python implementation task to build a complete RAG system for microwave manual assistance using PostgreSQL with pgvector extension and OpenAI API
 
 ## 🎓 Learning Goals
 
@@ -16,7 +16,7 @@ By completing this task, you will learn:
 - Python 3.11+
 - Docker and Docker Compose
 - pip
-- API key for DIAL service
+- API key for OpenAI service
 
 ## 🔧 Setup
 
@@ -26,8 +26,7 @@ By completing this task, you will learn:
    ```
 
 2. **Set your API key:**
-    - Ensure that you are connected to the EPAM VPN
-    - Get the DIAL API key here: https://support.epam.com/ess?id=sc_cat_item&table=sc_cat_item&sys_id=910603f1c3789e907509583bb001310c
+    - Get the OpenAI API key
     - Update `task/_constants.py` with your API credentials
 
 3. **Start PostgreSQL with pgvector:**
@@ -39,14 +38,14 @@ By completing this task, you will learn:
 4. **Project structure:**
    ```
    task/
-   ├── _constants.py                    # 🚧 TODO - Add DIAL API KEY
+   ├── _constants.py                    # 🚧 TODO - Add OpenAI API KEY
    ├── app.py                           # 🚧 TODO - Main RAG application
    ├── embeddings/
-   │   ├── embeddings_client.py         # 🚧 TODO - DIAL embeddings client
+   │   ├── embeddings_client.py         # 🚧 TODO - OpenAI embeddings client
    │   ├── text_processor.py            # 🚧 TODO - Text processing and vector operations
    │   └── microwave_manual.txt         # ✅ Knowledge base document
    ├── chat/
-   │   └── chat_completion_client.py    # ✅ DIAL chat completion client
+   │   └── chat_completion_client.py    # ✅ OpenAI chat completion client
    ├── models/
    │   ├── conversation.py              # ✅ Conversation management
    │   ├── message.py                   # ✅ Message structure
@@ -71,9 +70,9 @@ The RAG system follows a three-step process:
 Complete the implementation by filling in all the TODO sections across these files:
 
 ### 🔌 **Step 1: Embeddings Client (`embeddings_client.py`)**
-- Complete the `get_embeddings()` method to call DIAL embeddings API
+- Complete the `get_embeddings()` method to call OpenAI embeddings API
 - Parse the response and extract embeddings data
-- Handle the request/response format according to DIAL API specification
+- Handle the request/response format according to OpenAI API specification
 
 ### 📊 **Step 2: Text Processing (`text_processor.py`)**
 - Implement `process_text_file()` to load, chunk, and store document embeddings
@@ -82,7 +81,7 @@ Complete the implementation by filling in all the TODO sections across these fil
 - Complete `search()` method for semantic similarity search using pgvector
 
 ### 🚀 **Step 3: Main Application (`app.py`)**
-- Initialize DIAL clients with proper model deployments
+- Initialize OpenAI clients with proper model deployments
 - Implement document processing workflow
 - Complete the RAG pipeline: Retrieval → Augmentation → Generation
 - Handle user interaction and conversation management
@@ -159,9 +158,25 @@ What do you think about the dinosaur era? Why did they die?
 
 **Common Issues:**
 - **Database connection error:** Ensure Docker container is running (`docker-compose up -d`)
-- **Empty API key:** Update `_constants.py` with your DIAL API key
-- **No connection to LLM:** Ensure EPAM VPN is active
+- **Empty API key:** Update `_constants.py` with your OpenAI API key
 - **Vector dimension mismatch:** Ensure embedding dimensions match database schema (1536)
+
+## Documentation
+- OpenAI create chat completion
+https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
+- OpenAI create embeddings 
+https://developers.openai.com/api/reference/resources/embeddings/methods/create
+
+## Running
+- Run docker 
+```bash
+docker compose up -d
+```
+- Run the app
+```bash
+python -m task.app 
+```
+
 
 ----
 
